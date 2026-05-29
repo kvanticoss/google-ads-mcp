@@ -73,6 +73,7 @@ To enable it, set the following environment variables:
 - `GOOGLE_ADS_MCP_OAUTH_CLIENT_ID`: Your Google Cloud OAuth 2.0 Client ID.
 - `GOOGLE_ADS_MCP_OAUTH_CLIENT_SECRET`: Your Google Cloud OAuth 2.0 Client Secret.
 - `GOOGLE_ADS_MCP_BASE_URL`: (Optional) The base URL where the server is accessible (defaults to `http://localhost:8080`).
+- `GOOGLE_ADS_MCP_ALLOWED_DOMAINS`: (Optional) A JSON array of email domains permitted to use the server, e.g. `["example.com", "foo.org"]`. When set, only users whose **verified** Google email address ends in one of these domains are allowed; everyone else is rejected. Matching is exact, so `mail.example.com` does **not** match `example.com`. Leave unset to allow any authenticated Google user. This restriction only applies under OAuth (HTTP transport); it has no effect in stdio mode, where there is no authenticated remote user.
 
 Once this is enabled, you can authenticate to the API through your MCP client: for example, in Gemini CLI, the command `/mcp auth google-ads-mcp` triggers the authentication flow.
 

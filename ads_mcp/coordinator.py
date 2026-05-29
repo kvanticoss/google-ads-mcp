@@ -19,13 +19,23 @@ server using `@mcp.tool` annotations, thereby 'coordinating' the bootstrapping
 of the server.
 """
 
+import logging
 import os
 from fastmcp import FastMCP
 from fastmcp.server.auth.providers.google import GoogleProvider
 
+from ads_mcp.auth import get_allowlist_middleware
+
+logger = logging.getLogger(__name__)
+
 _CLIENT_ID = os.environ.get("GOOGLE_ADS_MCP_OAUTH_CLIENT_ID")
 _CLIENT_SECRET = os.environ.get("GOOGLE_ADS_MCP_OAUTH_CLIENT_SECRET")
 _BASE_URL = os.environ.get("GOOGLE_ADS_MCP_BASE_URL", "http://localhost:8080")
+
+# Optional email-domain allowlist. Only meaningful under OAuth (HTTP transport);
+# in stdio mode there is no authenticated user to restrict.
+_allowlist_middleware = get_allowlist_middleware()
+_middleware = [_allowlist_middleware] if _allowlist_middleware else []
 
 if _CLIENT_ID and _CLIENT_SECRET:
     auth = GoogleProvider(
@@ -39,6 +49,12 @@ if _CLIENT_ID and _CLIENT_SECRET:
             "https://www.googleapis.com/auth/adwords",
         ],
     )
-    mcp = FastMCP("Google Ads Server", auth=auth)
+    mcp = FastMCP("Google Ads Server", auth=auth, middleware=_middleware)
 else:
+    if _allowlist_middleware:
+        logger.warning(
+            "%s is set but OAuth is not configured; the domain allowlist has "
+            "no effect in stdio mode.",
+            "GOOGLE_ADS_MCP_ALLOWED_DOMAINS",
+        )
     mcp = FastMCP("Google Ads Server")
