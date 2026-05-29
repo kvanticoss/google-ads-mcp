@@ -188,19 +188,6 @@ deploy: push
 	  --port 8080 \
 	  --set-env-vars "$$envs"
 
-	# Resolve the real service URL and ensure BASE_URL matches (needed for OAuth).
-	url="$$(gcloud run services describe "$(SERVICE_NAME)" \
-	  --project "$(PROJECT_ID)" --region "$(REGION)" \
-	  --format 'value(status.url)')"
-	if [ "$${GOOGLE_ADS_MCP_BASE_URL:-}" != "$$url" ]; then
-	  echo ">> Setting GOOGLE_ADS_MCP_BASE_URL=$$url (was '$${GOOGLE_ADS_MCP_BASE_URL:-<unset>}')"
-	  gcloud run services update "$(SERVICE_NAME)" \
-	    --project "$(PROJECT_ID)" --region "$(REGION)" \
-	    --update-env-vars "GOOGLE_ADS_MCP_BASE_URL=$$url"
-	  echo ">> Persist this in your .env so future deploys skip the extra revision:"
-	  echo "     GOOGLE_ADS_MCP_BASE_URL=$$url"
-	fi
-	echo ">> Done. Image: $(IMAGE_REF)  URL: $$url"
 
 # ---------------------------------------------------------------------------
 # url / logs / delete — operational helpers
